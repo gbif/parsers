@@ -45,7 +45,7 @@ public class MeterRangeParser {
   /**
    * Pattern for removing measurement denominations
    */
-  private static final Pattern MEASURE_MARKER_PATTERN = Pattern.compile("[a-zA-Zµ]");
+  private static final Pattern MEASURE_MARKER_PATTERN = Pattern.compile("[a-zA-Zµ\"]");
 
   /**
    * Pattern to remove measurement markers (like "m", "FT.")
@@ -70,7 +70,8 @@ public class MeterRangeParser {
   /**
    * Pattern for recognising measurements in inches
    */
-  private static final Pattern INCHES_MARKER_PATTERN = Pattern.compile("in|\"|inch|inches", Pattern.CASE_INSENSITIVE);
+  private static final Pattern INCHES_MARKER_PATTERN =
+      Pattern.compile("\\d\\s*(?:(?:in|inch|inches)\\b|\")", Pattern.CASE_INSENSITIVE);
 
   /**
    * Pattern for recognising measurements in km
@@ -115,7 +116,7 @@ public class MeterRangeParser {
   /**
    * Constant factor to convert from cm to metres.
    */
-  private static final float CM_TO_METRES = 0.1f;
+  private static final float CM_TO_METRES = 0.01f;
 
   /**
    * The lowest elevation value recognised as valid: -430m
@@ -392,8 +393,8 @@ public class MeterRangeParser {
 
             if (minDouble == null && maxDouble != null){
               iMeter.measurement = maxDouble;
-            } else if(maxDouble == null && minDouble != null){
-              iMeter.measurement = maxDouble;
+            } else if (maxDouble == null && minDouble != null) {
+              iMeter.measurement = minDouble;
             } else if (minDouble != null && maxDouble != null && minDouble != 0 && maxDouble != 0
               && maxDouble - minDouble != 0) {
               iMeter.measurement = (maxDouble + minDouble) / 2;

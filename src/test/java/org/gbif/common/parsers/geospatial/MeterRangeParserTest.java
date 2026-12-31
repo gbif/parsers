@@ -92,6 +92,40 @@ public class MeterRangeParserTest {
   }
 
   @Test
+  public void testDepthInDescription() {
+    assertResult(MeterRangeParser.parseDepth("in 6 - 7m depth", null, null),
+        true, 6.5d, null, OccurrenceIssue.DEPTH_NON_NUMERIC);
+    assertResult(MeterRangeParser.parseDepth("in 6 m depth", null, null),
+        true, 6d, null, OccurrenceIssue.DEPTH_NON_NUMERIC);
+    assertResult(MeterRangeParser.parseDepth("6m in sand", null, null),
+        true, 6d, null, OccurrenceIssue.DEPTH_NON_NUMERIC);
+  }
+
+  @Test
+  public void testInchSuffixes() {
+    for (String value : new String[]{"30in", "30 IN.", "30 inch", "30 inches", "30\""}) {
+      assertResult(MeterRangeParser.parseDepth(value, null, null),
+          true, 0.76d, null, OccurrenceIssue.DEPTH_NON_NUMERIC, OccurrenceIssue.DEPTH_NOT_METRIC);
+    }
+  }
+
+  @Test
+  public void testCentimetres() {
+    assertResult(MeterRangeParser.parseDepth("in 150 cm depth", null, null),
+        true, 1.5d, null, OccurrenceIssue.DEPTH_NON_NUMERIC);
+    assertResult(MeterRangeParser.parseDepth("150cm", null, "2 centimetres"),
+        true, 1.5d, 0.02d, OccurrenceIssue.DEPTH_NON_NUMERIC);
+  }
+
+  @Test
+  public void testRangeWithOneParseableEndpoint() {
+    assertResult(MeterRangeParser.parseDepth("6 - 7? m", null, null),
+        true, 6d, null, OccurrenceIssue.DEPTH_NON_NUMERIC);
+    assertResult(MeterRangeParser.parseDepth("?6 - 7 m", null, null),
+        true, 7d, null, OccurrenceIssue.DEPTH_NON_NUMERIC);
+  }
+
+  @Test
   public void testParseDepth() {
     assertResult(MeterRangeParser.parseDepth("10", "20", null), true, 15d, 5d);
     assertResult(MeterRangeParser.parseDepth("10", "20", "1"), true, 15d, 6d);
